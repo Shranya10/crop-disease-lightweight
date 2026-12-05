@@ -1,0 +1,8 @@
+Model,Params (M),Val acc,Clean acc,Field (original test) acc,Field (new test) acc,Clean F1,Field (original test) F1,Field (new test) F1,Selected
+C6 teacher (server),10.29,,91.75,89.69,91.75,92.38,90.12,92.51,
+mobilenetv3_large_100_ce,4.21,93.02,90.72,88.66,89.69,91.85,89.99,90.76,
+mobilenetv3_large_100_kd,4.21,93.02,87.63,84.54,86.6,88.39,85.65,87.08,
+efficientnet_lite0_ce,3.38,95.35,93.81,88.66,89.69,94.62,90.51,90.63,✓
+efficientnet_lite0_kd,3.38,95.35,92.78,91.75,92.78,93.66,92.54,93.66,
+mobilenetv4_conv_small_ce,2.5,88.37,86.6,82.47,85.57,85.84,80.74,84.67,
+mobilenetv4_conv_small_kd,2.5,88.37,88.66,85.57,89.69,88.57,84.67,90.02,

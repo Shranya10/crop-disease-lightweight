@@ -1,0 +1,6 @@
+Step,Median ms per photo
+Student ONNX FP32,11.1
+Student ONNX INT8,12.0
+C6 classifier (PyTorch),76.8
+C6 preprocessing (CLAHE + DeepLabV3 ROI),548.5
+C6 total,625.2

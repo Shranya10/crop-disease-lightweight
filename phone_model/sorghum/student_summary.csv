@@ -1,0 +1,8 @@
+Model,Params (M),Val Acc,Clean Acc,Clean F1,Field Acc,Field F1,Degradation (Acc),Selected
+C6 (full) teacher — server,9.12,99.6,99.4,99.41,90.4,90.43,9.0,
+mobilenetv3_large_100_ce,4.21,100.0,99.8,99.8,87.4,87.54,12.4,
+mobilenetv3_large_100_kd,4.21,99.6,100.0,100.0,89.0,89.05,11.0,
+efficientnet_lite0_ce,3.38,100.0,99.4,99.4,87.8,87.79,11.6,✓
+efficientnet_lite0_kd,3.38,99.6,100.0,100.0,90.4,90.39,9.6,
+mobilenetv4_conv_small_ce,2.5,100.0,99.6,99.6,78.4,78.68,21.2,
+mobilenetv4_conv_small_kd,2.5,99.6,100.0,100.0,83.6,83.78,16.4,
