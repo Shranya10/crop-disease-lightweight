@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crop Disease Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a practical field tool for a supervisor trying the phone models; calm, exact.
+   IDEA: a plant-clinic diagnosis slip: photo on top, the verdict stamped below it.
+   PICTURE: the working tool itself: the leaf photo and the live result bars.
+   COLOUR and TYPE: leaf green dominant, soil brown support, amber accent for "unsure"; Figtree.
+   LAYOUT: one calm column; tool first, then how it works, then what she needs. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f8f3,#0f1510);--card:light-dark(#ffffff,#18211a);--ink:light-dark(#18231a,#e8efe6);
+  --muted:light-dark(#5b6a5d,#a3b3a5);--line:light-dark(#dfe6dc,#2a382d);
+  --green:light-dark(#1f6b35,#5cc27a);--green2:light-dark(#e3f1e5,#1d3523);--soil:light-dark(#7a5230,#c99a6f);
+  --amber:light-dark(#a86200,#f2b24c);--amber2:light-dark(#fdf1dc,#3a2a10);--bar:light-dark(#c9dccb,#2f4834)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,16px) 48px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.lede{color:var(--muted);margin:0 0 20px;max-width:60ch}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--green2);padding:5px;border-radius:14px;margin-bottom:14px}
+.seg button{font:600 16px Figtree,sans-serif;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--green);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.photo{position:relative;aspect-ratio:4/3;background:var(--green2);display:grid;place-items:center}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0d120e}
+.empty{text-align:center;color:var(--green);padding:20px}
+.empty svg{width:72px;height:72px;display:block;margin:0 auto 8px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:12px;font:600 16px Figtree,sans-serif;cursor:pointer;border:2px solid var(--green);color:var(--green);background:transparent;text-align:center;padding:0 10px}
+.btn.main{background:var(--green);color:#fff}
+.btn:focus-visible,.seg button:focus-visible,.samp button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.res{padding:4px 18px 18px;border-top:1px solid var(--line)}
+.verdict{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 16px;margin:14px 0 4px}
+.verdict b{font-size:clamp(24px,5vw,32px);line-height:1.1}
+.conf{font-size:15px;color:var(--muted);white-space:nowrap}
+.stamp{margin:10px 0 14px;padding:10px 12px;border-radius:10px;font-size:15px}
+.stamp.ok{background:var(--green2);color:var(--green)}
+.stamp.unsure{background:var(--amber2);color:var(--amber)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,11em) 1fr 3.6em;align-items:center;gap:10px;font-size:15px}
+.track{height:12px;border-radius:6px;background:var(--bar);overflow:hidden}
+.fill{height:100%;background:var(--green);border-radius:6px;transition:width .35s}
+.row.top .fill{background:var(--soil)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:var(--muted);margin-top:12px}
+.status{padding:14px 18px;font-size:15px;color:var(--muted)}
+.prog{height:6px;border-radius:3px;background:var(--bar);overflow:hidden;margin-top:8px}
+.prog i{display:block;height:100%;width:0;background:var(--green)}
+h2{font-size:22px;margin:36px 0 10px;line-height:1.2}
+.samp{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
+.samp button{flex:none;width:84px;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card);cursor:pointer;scroll-snap-align:start;color:var(--ink)}
+.samp img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.samp small{display:block;font-size:13px;padding:3px 4px;line-height:1.2;text-align:center}
+.note{font-size:13px;color:var(--muted);margin:4px 0 0}
+figure{margin:0}figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:13px;color:var(--muted);margin-top:6px}
+.facts{display:grid;gap:12px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fact h3{margin:0 0 4px;font-size:17px}.fact p{margin:0}
+.fact ul{margin:6px 0 0;padding-left:20px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,8.5em) 1fr 3.4em;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Crop disease check</h1>
+  <p class="lede">Try the phone models from the project on a pigeonpea leaf or a sorghum plant. The model runs inside this page on your device; the photo is not uploaded anywhere.</p>
+
+  <div class="seg" role="group" aria-label="Crop">
+    <button id="c-pigeonpea" aria-pressed="true">Pigeonpea</button>
+    <button id="c-sorghum" aria-pressed="false">Sorghum</button>
+  </div>
+
+  <section class="card" aria-live="polite">
+    <div class="photo" id="photo">
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 50C12 26 28 12 54 10c0 26-14 42-38 42" fill="currentColor" opacity=".18"/><path d="M12 52C22 38 32 28 46 20" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        Take a photo of one leaf or plant,<br>or try a sample below.
+      </div>
+    </div>
+    <div class="acts">
+      <label class="btn main" for="cam">Take photo</label>
+      <label class="btn" for="gal">Choose photo</label>
+      <input id="cam" type="file" accept="image/*" capture="environment">
+      <input id="gal" type="file" accept="image/*">
+    </div>
+    <div class="status" id="status">Loading the pigeonpea model…<div class="prog"><i id="bar"></i></div></div>
+    <div class="res" id="res" hidden></div>
+  </section>
+
+  <h2>Sample photos</h2>
+  <div class="samp" id="samp"></div>
+  <p class="note">Samples: pigeonpea leaves from the PPLD dataset; sorghum images from the external test set (shown at the model's 224 px input size).</p>
+
+  <h2>How it works</h2>
+  <figure>
+    <img src="workflow.png" alt="Workflow: training on Kaggle produces a 12.8 MB phone model; in the app the photo is resized, the phone model predicts, and unsure photos go to the server model C6.">
+    <figcaption>Which model is used at each stage. Training happens once on Kaggle; only the finished phone model is used in the app.</figcaption>
+  </figure>
+
+  <h2>Using it on a phone</h2>
+  <div class="facts">
+    <div class="fact"><h3>What the phone needs</h3>
+      <p>For this demo: only an up-to-date browser (Chrome on Android, Safari on iPhone). The first visit downloads about 24 MB (model + runtime); after that the check runs on the phone in a fraction of a second.</p>
+      <p>For the planned Android app: Android 8 or newer, about 15 MB of space, and no internet except for unsure photos. The app would use ONNX Runtime Mobile with the same model file.</p></div>
+    <div class="fact"><h3>Where the dataset is</h3>
+      <p>Not on the phone. The datasets (PPLD 915 images, DeepLine 5,000 images including 276 GAN images) were used only for training on Kaggle and are stored in Kaggle and Google Drive. The phone keeps only the trained model file and the farmer's own photo.</p></div>
+    <div class="fact"><h3>What happens to an unsure photo</h3>
+      <p>If the top confidence is below 0.50 (pigeonpea) or 0.99 (sorghum), the app would send the photo to the server model C6. The server is not connected in this demo yet, so the page only shows the phone's answer and marks it as unsure.</p></div>
+    <div class="fact"><h3>Models in this demo</h3>
+      <ul><li>EfficientNet-Lite0, 3.4 M parameters, ONNX FP32, 12.8 MB per crop</li>
+      <li>Pigeonpea test accuracy: 93.8% clean, 88.7% field</li>
+      <li>Sorghum test accuracy: 99.4% clean, 87.8% field</li></ul></div>
+  </div>
+  <p class="note">Research demo by Shranya Sachdeva (2023AAPS0186H), ECE F366, BITS Pilani Hyderabad. Not a substitute for an expert's diagnosis.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.wasm.min.js"></script>
+<script>
+{
+const CROPS = {
+  pigeonpea: { file: "../phone_model/pigeonpea/pigeonpea_student_fp32.onnx", thr: 0.5,
+    classes: ["Healthy", "Leaf Spot", "Leaf Webber", "Sterility Mosaic"],
+    samples: [["healthy_1","Healthy"],["leaf_spot_1","Leaf Spot"],["leaf_webber_1","Leaf Webber"],["sterility_mosaic_1","Sterility Mosaic"],["healthy_2","Healthy"],["leaf_spot_2","Leaf Spot"],["leaf_webber_2","Leaf Webber"],["sterility_mosaic_2","Sterility Mosaic"]] },
+  sorghum: { file: "../phone_model/sorghum/sorghum_student_fp32.onnx", thr: 0.99,
+    classes: ["Anthracnose and Red Rot", "Cereal Grain Molds", "Healthy", "Rust", "Loose Smut"],
+    samples: [["anthracnose_1","Anthracnose"],["grain_molds_1","Grain Molds"],["healthy_1","Healthy"],["rust_1","Rust"],["loose_smut_1","Loose Smut"],["anthracnose_2","Anthracnose"],["grain_molds_2","Grain Molds"],["healthy_2","Healthy"],["rust_2","Rust"],["loose_smut_2","Loose Smut"]] }
+};
+const $ = (id) => document.getElementById(id);
+const sessions = {};
+let crop = "pigeonpea", current = null, runId = 0;
+
+ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/";
+ort.env.wasm.numThreads = 1;
+ort.env.wasm.proxy = false;
+
+function setStatus(text, frac) {
+  const st = $("status");
+  st.hidden = !text;
+  st.firstChild.textContent = text || "";
+  $("bar").parentElement.hidden = frac == null;
+  if (frac != null) $("bar").style.width = Math.round(frac * 100) + "%";
+}
+
+async function fetchBytes(url, label) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("Could not load " + url);
+  const total = +r.headers.get("Content-Length") || 18e6;
+  const reader = r.body.getReader(); const parts = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    setStatus(`${label} ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`, Math.min(got / total, 1));
+  }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+
+async function getSession(name) {
+  if (sessions[name]) return sessions[name];
+  sessions[name] = (async () => {
+    const raw = await fetchBytes(CROPS[name].file, `Loading the ${name} model…`);
+    const bytes = raw;                                           // plain .onnx file
+    setStatus(`Starting the ${name} model…`, 1);
+    return ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+  })();
+  try { return await sessions[name]; } catch (e) { delete sessions[name]; throw e; }
+}
+
+function toTensor(img) {
+  const c = document.createElement("canvas"); c.width = 224; c.height = 224;
+  const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(img, 0, 0, 224, 224);                       // stretch the whole photo, no crop (as in training)
+  const d = g.getImageData(0, 0, 224, 224).data, n = 224 * 224, x = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) { x[i] = d[4*i] / 255; x[n+i] = d[4*i+1] / 255; x[2*n+i] = d[4*i+2] / 255; }
+  return new ort.Tensor("float32", x, [1, 3, 224, 224]);
+}
+
+function esc(s) { return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+
+function showResult(probs, ms) {
+  const cfg = CROPS[crop], order = probs.map((p, i) => [p, i]).sort((a, b) => b[0] - a[0]);
+  const [best, bi] = order[0], sure = best >= cfg.thr;
+  $("res").hidden = false;
+  $("res").innerHTML = `
+    <div class="verdict"><b>${esc(cfg.classes[bi])}</b><span class="conf">confidence ${(best * 100).toFixed(1)}%</span></div>
+    <div class="stamp ${sure ? "ok" : "unsure"}">${sure
+      ? "Confident: the phone's answer is shown directly."
+      : `Unsure (below ${cfg.thr.toFixed(2)}): in the app this photo would be sent to the server model C6 for a second opinion.`}</div>
+    <div class="rows">${order.map(([p, i]) => `
+      <div class="row${i === bi ? " top" : ""}"><span>${esc(cfg.classes[i])}</span>
+      <div class="track"><div class="fill" style="width:${(p * 100).toFixed(1)}%"></div></div>
+      <span>${(p * 100).toFixed(1)}%</span></div>`).join("")}</div>
+    <div class="meta">Ran on this device in ${ms.toFixed(0)} ms · ${crop === "pigeonpea" ? "pigeonpea" : "sorghum"} model, EfficientNet-Lite0</div>`;
+}
+
+async function classify(img) {
+  const id = ++runId;
+  $("res").hidden = true;
+  try {
+    const s = await getSession(crop);
+    if (id !== runId) return;
+    setStatus("Checking the photo…", null);
+    const t0 = performance.now();
+    const out = await s.run({ [s.inputNames[0]]: toTensor(img) });
+    const ms = performance.now() - t0;
+    if (id !== runId) return;
+    setStatus("", null);
+    showResult(Array.from(out[s.outputNames[0]].data), ms);
+  } catch (e) {
+    setStatus("Sorry, the model could not run in this browser: " + (e && e.message ? e.message : e), null);
+  }
+}
+
+function showPhoto(src) {
+  return new Promise((ok, bad) => {
+    const img = new Image();
+    img.onload = () => { $("empty").hidden = true; const old = $("photo").querySelector("img"); if (old) old.remove(); $("photo").appendChild(img); current = img; ok(img); };
+    img.onerror = () => bad(new Error("This file is not a readable image."));
+    img.alt = "Photo being checked"; img.src = src;
+  });
+}
+
+async function fromFile(file) {
+  if (!file) return;
+  try { await showPhoto(URL.createObjectURL(file)); await classify(current); }
+  catch (e) { setStatus(e.message, null); }
+}
+
+function renderSamples() {
+  $("samp").innerHTML = CROPS[crop].samples.map(([f, label]) =>
+    `<button data-src="samples/${crop}_${f}.jpg"><img src="samples/${crop}_${f}.jpg" alt="${esc(label)} sample"><small>${esc(label)}</small></button>`).join("");
+}
+
+function selectCrop(name) {
+  if (name === crop && sessions[name]) return;
+  crop = name;
+  $("c-pigeonpea").setAttribute("aria-pressed", name === "pigeonpea");
+  $("c-sorghum").setAttribute("aria-pressed", name === "sorghum");
+  renderSamples();
+  runId++;                                   // a photo of one crop is never checked with the other crop's model
+  $("res").hidden = true; current = null;
+  const old = $("photo").querySelector("img"); if (old) old.remove();
+  $("empty").hidden = false;
+  getSession(name).then(() => { if (crop === name) setStatus("Ready. Take or choose a photo, or tap a sample.", null); })
+    .catch((e) => setStatus("Sorry, the model could not load: " + e.message, null));
+}
+
+$("c-pigeonpea").addEventListener("click", () => selectCrop("pigeonpea"));
+$("c-sorghum").addEventListener("click", () => selectCrop("sorghum"));
+$("cam").addEventListener("change", (e) => fromFile(e.target.files[0]));
+$("gal").addEventListener("change", (e) => fromFile(e.target.files[0]));
+$("samp").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  try { await showPhoto(b.dataset.src); await classify(current); } catch (err) { setStatus(err.message, null); }
+});
+renderSamples();
+getSession("pigeonpea").then(() => { if (crop === "pigeonpea" && !current) setStatus("Ready. Take or choose a photo, or tap a sample.", null); })
+  .catch((e) => setStatus("Sorry, the model could not load: " + e.message, null));
+window.__ready = () => !!sessions[crop];
+}
+</script>
+</body>
+</html>

@@ -11,9 +11,26 @@ A small model that runs offline on a phone is distilled from the heavy C6 server
 |---|---|
 | `notebooks/pigeon_pea_lightweight.ipynb` | Pigeon pea: teacher C6 (EfficientNet-B0 + ViT-Tiny, RGB + HSV, CLAHE + GrabCut) → student models, knowledge distillation, ONNX + INT8 export, fallback threshold. |
 | `notebooks/sorghum_lightweight.ipynb` | Sorghum: teacher C6 (full DeepLine pipeline: CLAHE, DeepLabV3 ROI, RGB + HSV + LAB) → student models, same procedure. |
-| `phone_model/pigeonpea/`, `phone_model/sorghum/` | How to prepare a photo for the phone model, model info, the confidence threshold for sending a photo to the server, and the result tables. |
+| `phone_model/pigeonpea/`, `phone_model/sorghum/` | The phone models (`*_student_fp32.onnx`, `*_student_int8.onnx`), how to prepare a photo, model info, the confidence threshold for sending a photo to the server, and the result tables. |
+| `demo_app/` | Browser demo of the phone app: pick a crop, take or upload a leaf photo, and the model runs on the device (ONNX Runtime Web). Sample leaf photos included. |
+| `docs/App_Workflow_Diagram.png` | Workflow: which model is used at which stage, phone vs server, and where data is kept. |
 
 Both notebooks run on Kaggle (GPU T4 x2, Internet on): *Save Version → Save & Run All*.
+
+## Workflow
+
+![App workflow](docs/App_Workflow_Diagram.png)
+
+## Running the demo app
+
+Serve the repository folder and open the demo (the page needs a local web server, not a double-click):
+
+```bash
+python -m http.server 8000
+# then open http://localhost:8000/demo_app/
+```
+
+On a phone, open the same address over the local network, or host the folder (for example with GitHub Pages).
 
 ## Method
 - Students compared: MobileNetV3-Large, EfficientNet-Lite0, MobileNetV4-Conv-Small, each trained with plain cross-entropy (CE) and with knowledge distillation (KD, T = 4, α = 0.7).
@@ -38,6 +55,6 @@ Both notebooks run on Kaggle (GPU T4 x2, Internet on): *Save Version → Save & 
 | EfficientNet-Lite0 CE (phone, selected) | 3.38 | 99.4 | 87.8 |
 | EfficientNet-Lite0 KD | 3.38 | 100.0 | 90.4 |
 
-Full tables for all students are in `phone_model/*/student_summary.csv`. Trained weights (`.pth`, `.onnx`) are not stored in this repository because of their size; the notebooks regenerate them.
+Full tables for all students are in `phone_model/*/student_summary.csv`. The heavy server (C6) checkpoints are not stored here because of their size; the notebooks regenerate them.
 
 The companion repository with the GAN work is `crop-disease-gan`.
